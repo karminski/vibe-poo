@@ -12,7 +12,7 @@ export class ConfigManager {
         return {
             maxFileSize: 800,
             maxFunctionLines: 200,
-            enabledDetectors: ['one-big-shit'],
+            enabledDetectors: ['one-big-shit', 'many-splashing-shit'], // 添加新检测器
             outputFormat: 'console',
             verbose: false,
             apiModel: 'gpt-3.5-turbo', // 设置默认模型
@@ -44,8 +44,13 @@ export class ConfigManager {
     public validateConfig(): { valid: boolean; errors: string[] } {
         const errors: string[] = [];
 
-        if (this.config.enabledDetectors.includes('one-big-shit')) {
-            // For AI-based function analysis, we need API configuration
+        // 检查需要AI的检测器
+        const aiBasedDetectors = ['one-big-shit', 'many-splashing-shit'];
+        const needsAI = this.config.enabledDetectors.some(detector => 
+            aiBasedDetectors.includes(detector)
+        );
+
+        if (needsAI) {
             if (!this.config.apiEndpoint) {
                 errors.push('API endpoint is required for AI-based analysis. Set VIBE_POO_API_PROXY environment variable.');
             }

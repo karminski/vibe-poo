@@ -3,6 +3,7 @@ import { FileUtils } from '../utils/file-utils';
 import { OneBigShitDetector } from '../detectors/one-big-shit';
 import { BaseDetector } from '../detectors/base';
 import { TokenTracker } from './token-tracker';
+import { ManySplashingShitDetector } from '../detectors/many-splashing-shit';
 
 export class CodeAnalyzer {
     private config: VibePooConfig;
@@ -19,6 +20,10 @@ export class CodeAnalyzer {
     private initializeDetectors(): void {
         if (this.config.enabledDetectors.includes('one-big-shit')) {
             this.detectors.set('one-big-shit', new OneBigShitDetector(this.config));
+        }
+        
+        if (this.config.enabledDetectors.includes('many-splashing-shit')) {
+            this.detectors.set('many-splashing-shit', new ManySplashingShitDetector(this.config));
         }
     }
 
