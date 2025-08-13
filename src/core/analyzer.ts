@@ -4,6 +4,7 @@ import { OneBigShitDetector } from '../detectors/one-big-shit';
 import { BaseDetector } from '../detectors/base';
 import { TokenTracker } from './token-tracker';
 import { ManySplashingShitDetector } from '../detectors/many-splashing-shit';
+import { CloneShitDetector } from '../detectors/clone-shit';
 
 export class CodeAnalyzer {
     private config: VibePooConfig;
@@ -25,12 +26,50 @@ export class CodeAnalyzer {
         if (this.config.enabledDetectors.includes('many-splashing-shit')) {
             this.detectors.set('many-splashing-shit', new ManySplashingShitDetector(this.config));
         }
+        
+        if (this.config.enabledDetectors.includes('clone-shit')) {
+            this.detectors.set('clone-shit', new CloneShitDetector(this.config));
+        }
+    }
+
+    async analyzeFile(filePath: string): Promise<AnalysisReport> {
+        const startTime = Date.now();
+        
+        // Reset token statistics
+        this.tokenTracker.reset();
+        
+        console.log(`Analyzing single file: ${filePath}`);
+
+        const detectionResults: DetectionResult[] = [];
+        let analyzedFiles = 0;
+
+        try {
+            const fileInfo = await FileUtils.readFileInfo(filePath);
+
+            if (this.config.verbose) {
+                console.log(`File: ${filePath} (${fileInfo.lines} lines, ${fileInfo.language})`);
+            }
+
+            for (const detector of this.detectors.values()) {
+                const result = await detector.analyze(fileInfo);
+                if (result.issues.length > 0 || result.score > 0) {
+                    detectionResults.push(result);
+                }
+            }
+
+            analyzedFiles = 1;
+        } catch (error) {
+            console.error(`Error analyzing ${filePath}:`, error);
+        }
+
+        const report = this.generateReport(1, analyzedFiles, detectionResults, startTime);
+        return report;
     }
 
     async analyzeDirectory(directoryPath: string): Promise<AnalysisReport> {
         const startTime = Date.now();
         
-        // 重置token统计
+        // Reset token statistics
         this.tokenTracker.reset();
         
         const files = await FileUtils.findCodeFiles(directoryPath);
@@ -97,7 +136,7 @@ export class CodeAnalyzer {
             detectionResults,
             summary,
             timestamp: new Date().toISOString(),
-            tokenUsage: this.tokenTracker.getStatistics() // 添加token统计
+            tokenUsage: this.tokenTracker.getStatistics()
         };
     }
 

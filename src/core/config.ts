@@ -12,7 +12,7 @@ export class ConfigManager {
         return {
             maxFileSize: 800,
             maxFunctionLines: 200,
-            enabledDetectors: ['one-big-shit', 'many-splashing-shit'], // 添加新检测器
+            enabledDetectors: ['one-big-shit', 'many-splashing-shit', 'clone-shit'], // 添加新检测器
             outputFormat: 'console',
             verbose: false,
             apiModel: 'gpt-3.5-turbo', // 设置默认模型
@@ -45,7 +45,7 @@ export class ConfigManager {
         const errors: string[] = [];
 
         // 检查需要AI的检测器
-        const aiBasedDetectors = ['one-big-shit', 'many-splashing-shit'];
+        const aiBasedDetectors = ['one-big-shit', 'many-splashing-shit', 'clone-shit'];
         const needsAI = this.config.enabledDetectors.some(detector => 
             aiBasedDetectors.includes(detector)
         );
